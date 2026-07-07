@@ -11,7 +11,7 @@ export function NewsletterForm({ compact = false }: NewsletterFormProps) {
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
 
-  const onSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
     if (!email.trim()) {
@@ -19,7 +19,7 @@ export function NewsletterForm({ compact = false }: NewsletterFormProps) {
       return;
     }
 
-    saveNewsletter(email);
+    await saveNewsletter(email);
     setEmail("");
     setMessage("Thanks for joining FORMA.");
   };

@@ -12,6 +12,7 @@ import {
   saveProduct,
   updateSiteContent,
 } from "@/lib/data/repository";
+import { seedContacts, seedNewsletters, seedProducts, seedSiteContent } from "@/lib/data/seed";
 import type {
   ContactMessage,
   Newsletter,
@@ -52,31 +53,26 @@ export function AdminApp() {
   const [login, setLogin] = useState({ username: "", password: "" });
   const [loginError, setLoginError] = useState("");
   const [activeTab, setActiveTab] = useState<AdminTab>("dashboard");
-  const [products, setProducts] = useState<Product[]>(() => getProducts());
-  const [siteContent, setSiteContent] = useState<SiteContent | null>(() => getSiteContent());
-  const [newsletters, setNewsletters] = useState<Newsletter[]>(() => getNewsletters());
-  const [contacts, setContacts] = useState<ContactMessage[]>(() => getContactMessages());
+  const [products, setProducts] = useState<Product[]>(() => seedProducts);
+  const [siteContent, setSiteContent] = useState<SiteContent | null>(() => seedSiteContent);
+  const [newsletters, setNewsletters] = useState<Newsletter[]>(() => seedNewsletters);
+  const [contacts, setContacts] = useState<ContactMessage[]>(() => seedContacts);
   const [productForm, setProductForm] = useState<ProductFormState>(emptyProduct);
-  const [heroForm, setHeroForm] = useState({
-    title: "",
-    subtitle: "",
-    buttonText: "",
-    image: "",
-  });
+  const [heroForm, setHeroForm] = useState(seedSiteContent.hero);
 
-  const refresh = () => {
-    setProducts(getProducts());
-    const nextContent = getSiteContent();
+  const refresh = async () => {
+    setProducts(await getProducts());
+    const nextContent = await getSiteContent();
     setSiteContent(nextContent);
     setHeroForm(nextContent.hero);
-    setNewsletters(getNewsletters());
-    setContacts(getContactMessages());
+    setNewsletters(await getNewsletters());
+    setContacts(await getContactMessages());
   };
 
   useEffect(() => {
-    const frame = window.requestAnimationFrame(() => {
-      initializeLocalStore();
-      refresh();
+    const frame = window.requestAnimationFrame(async () => {
+      await initializeLocalStore();
+      await refresh();
     });
 
     return () => window.cancelAnimationFrame(frame);
@@ -99,9 +95,9 @@ export function AdminApp() {
     setLoginError("账号或密码错误");
   };
 
-  const submitHero = (event: FormEvent<HTMLFormElement>) => {
+  const submitHero = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const updated = updateSiteContent({ hero: heroForm });
+    const updated = await updateSiteContent({ hero: heroForm });
     setSiteContent(updated);
   };
 
@@ -122,10 +118,10 @@ export function AdminApp() {
     setActiveTab("products");
   };
 
-  const submitProduct = (event: FormEvent<HTMLFormElement>) => {
+  const submitProduct = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
-    saveProduct({
+    await saveProduct({
       id: productForm.id || undefined,
       slug: productForm.slug.trim() || productForm.title.toLowerCase().replaceAll(" ", "-"),
       title: productForm.title.trim(),
@@ -140,12 +136,12 @@ export function AdminApp() {
     });
 
     setProductForm(emptyProduct);
-    refresh();
+    await refresh();
   };
 
-  const removeProduct = (id: string) => {
-    deleteProduct(id);
-    refresh();
+  const removeProduct = async (id: string) => {
+    await deleteProduct(id);
+    await refresh();
   };
 
   if (!loggedIn) {

@@ -3,8 +3,8 @@ import { Footer } from "@/components/footer";
 import { Navigation } from "@/components/navigation";
 import { getSiteContent } from "@/lib/data/repository";
 
-export default function AboutPage() {
-  const siteContent = getSiteContent();
+export default async function AboutPage() {
+  const siteContent = await getSiteContent();
 
   return (
     <>

@@ -12,13 +12,13 @@ export default async function ProductDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const product = getProductBySlug(slug);
+  const product = await getProductBySlug(slug);
 
   if (!product) {
     notFound();
   }
 
-  const related = getProducts({ category: product.category })
+  const related = (await getProducts({ category: product.category }))
     .filter((item) => item.id !== product.id)
     .slice(0, 4);
 

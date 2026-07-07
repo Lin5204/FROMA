@@ -4,8 +4,8 @@ import { Navigation } from "@/components/navigation";
 import { ProductsView } from "@/components/products-view";
 import { getProducts } from "@/lib/data/repository";
 
-export default function ProductsPage() {
-  const products = getProducts();
+export default async function ProductsPage() {
+  const products = await getProducts();
 
   return (
     <>

@@ -12,6 +12,19 @@ import type {
   ProductInput,
   SiteContent,
 } from "./types";
+import {
+  deleteSupabaseProduct,
+  getSupabaseContactMessages,
+  getSupabaseNewsletters,
+  getSupabaseProductBySlug,
+  getSupabaseProducts,
+  getSupabaseSiteContent,
+  isSupabaseConfigured,
+  saveSupabaseContactMessage,
+  saveSupabaseNewsletter,
+  saveSupabaseProduct,
+  updateSupabaseSiteContent,
+} from "./supabase";
 
 type Store = {
   products: Product[];
@@ -64,19 +77,19 @@ const writeStore = () => {
 const createId = (prefix: string) =>
   `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
 
-export const initializeLocalStore = () => {
+export const initializeLocalStore = async () => {
   readStore();
   writeStore();
   return clone(store);
 };
 
-export const resetLocalStore = () => {
+export const resetLocalStore = async () => {
   store = createSeedStore();
   writeStore();
   return clone(store);
 };
 
-export const getProducts = (filters: ProductFilters = {}) => {
+const getLocalProducts = (filters: ProductFilters = {}) => {
   readStore();
 
   return clone(
@@ -93,16 +106,35 @@ export const getProducts = (filters: ProductFilters = {}) => {
   );
 };
 
-export const getFeaturedProducts = () =>
-  getProducts().filter((product) => product.featured).slice(0, 8);
+export const getProducts = async (filters: ProductFilters = {}) => {
+  if (isSupabaseConfigured()) {
+    const supabaseProducts = await getSupabaseProducts(filters);
+    if (supabaseProducts) return supabaseProducts;
+  }
 
-export const getProductBySlug = (slug: string) => {
+  return getLocalProducts(filters);
+};
+
+export const getFeaturedProducts = async () =>
+  (await getProducts()).filter((product) => product.featured).slice(0, 8);
+
+export const getProductBySlug = async (slug: string) => {
+  if (isSupabaseConfigured()) {
+    const supabaseProduct = await getSupabaseProductBySlug(slug);
+    if (supabaseProduct !== null) return supabaseProduct;
+  }
+
   readStore();
   const product = store.products.find((item) => item.slug === slug);
   return product ? clone(product) : undefined;
 };
 
-export const saveProduct = (input: ProductInput) => {
+export const saveProduct = async (input: ProductInput) => {
+  if (isSupabaseConfigured()) {
+    const supabaseProduct = await saveSupabaseProduct(input);
+    if (supabaseProduct) return supabaseProduct;
+  }
+
   readStore();
 
   const product: Product = {
@@ -122,33 +154,59 @@ export const saveProduct = (input: ProductInput) => {
   return clone(product);
 };
 
-export const deleteProduct = (id: string) => {
+export const deleteProduct = async (id: string) => {
+  if (isSupabaseConfigured() && (await deleteSupabaseProduct(id))) {
+    return;
+  }
+
   readStore();
   store.products = store.products.filter((product) => product.id !== id);
   writeStore();
 };
 
-export const getSiteContent = () => {
+export const getSiteContent = async () => {
+  if (isSupabaseConfigured()) {
+    const supabaseContent = await getSupabaseSiteContent();
+    if (supabaseContent) return supabaseContent;
+  }
+
   readStore();
   return clone(store.siteContent);
 };
 
-export const updateSiteContent = (content: Partial<SiteContent>) => {
+export const updateSiteContent = async (content: Partial<SiteContent>) => {
   readStore();
-  store.siteContent = {
+  const nextContent = {
     ...store.siteContent,
     ...content,
   };
+
+  if (isSupabaseConfigured()) {
+    const supabaseContent = await updateSupabaseSiteContent(nextContent);
+    if (supabaseContent) return supabaseContent;
+  }
+
+  store.siteContent = nextContent;
   writeStore();
   return clone(store.siteContent);
 };
 
-export const getNewsletters = () => {
+export const getNewsletters = async () => {
+  if (isSupabaseConfigured()) {
+    const supabaseNewsletters = await getSupabaseNewsletters();
+    if (supabaseNewsletters) return supabaseNewsletters;
+  }
+
   readStore();
   return clone(store.newsletters);
 };
 
-export const saveNewsletter = (email: string) => {
+export const saveNewsletter = async (email: string) => {
+  if (isSupabaseConfigured()) {
+    const supabaseNewsletter = await saveSupabaseNewsletter(email);
+    if (supabaseNewsletter) return supabaseNewsletter;
+  }
+
   readStore();
   const newsletter: Newsletter = {
     id: createId("newsletter"),
@@ -161,14 +219,24 @@ export const saveNewsletter = (email: string) => {
   return clone(newsletter);
 };
 
-export const getContactMessages = () => {
+export const getContactMessages = async () => {
+  if (isSupabaseConfigured()) {
+    const supabaseContacts = await getSupabaseContactMessages();
+    if (supabaseContacts) return supabaseContacts;
+  }
+
   readStore();
   return clone(store.contacts);
 };
 
-export const saveContactMessage = (
+export const saveContactMessage = async (
   input: Pick<ContactMessage, "name" | "email" | "message">,
 ) => {
+  if (isSupabaseConfigured()) {
+    const supabaseContact = await saveSupabaseContactMessage(input);
+    if (supabaseContact) return supabaseContact;
+  }
+
   readStore();
   const contact: ContactMessage = {
     id: createId("contact"),

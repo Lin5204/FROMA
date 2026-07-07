@@ -11,7 +11,7 @@ export function ContactForm() {
     setForm((current) => ({ ...current, [field]: value }));
   };
 
-  const onSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
     if (!form.name.trim() || !form.email.trim() || !form.message.trim()) {
@@ -19,7 +19,7 @@ export function ContactForm() {
       return;
     }
 
-    saveContactMessage(form);
+    await saveContactMessage(form);
     setForm({ name: "", email: "", message: "" });
     setStatus("Message received. We will be in touch soon.");
   };

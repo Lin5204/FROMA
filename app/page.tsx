@@ -3,9 +3,9 @@ import { HomeSections } from "@/components/home-sections";
 import { Navigation } from "@/components/navigation";
 import { getFeaturedProducts, getSiteContent } from "@/lib/data/repository";
 
-export default function Home() {
-  const siteContent = getSiteContent();
-  const products = getFeaturedProducts();
+export default async function Home() {
+  const siteContent = await getSiteContent();
+  const products = await getFeaturedProducts();
 
   return (
     <>

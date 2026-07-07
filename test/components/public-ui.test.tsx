@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { ContactForm } from "@/components/contact-form";
 import { Navigation } from "@/components/navigation";
@@ -18,7 +18,7 @@ describe("public UI", () => {
     expect(screen.getByText("Cart is coming soon.")).toBeInTheDocument();
   });
 
-  it("stores newsletter signups with a branded success state", () => {
+  it("stores newsletter signups with a branded success state", async () => {
     render(<NewsletterForm />);
 
     fireEvent.change(screen.getByLabelText("Email"), {
@@ -26,10 +26,12 @@ describe("public UI", () => {
     });
     fireEvent.click(screen.getByRole("button", { name: "Subscribe" }));
 
-    expect(screen.getByText("Thanks for joining FORMA.")).toBeInTheDocument();
+    await waitFor(() =>
+      expect(screen.getByText("Thanks for joining FORMA.")).toBeInTheDocument(),
+    );
   });
 
-  it("stores contact messages with a success state", () => {
+  it("stores contact messages with a success state", async () => {
     render(<ContactForm />);
 
     fireEvent.change(screen.getByLabelText("Name"), { target: { value: "Avery" } });
@@ -41,7 +43,9 @@ describe("public UI", () => {
     });
     fireEvent.click(screen.getByRole("button", { name: "Submit" }));
 
-    expect(screen.getByText("Message received. We will be in touch soon.")).toBeInTheDocument();
+    await waitFor(() =>
+      expect(screen.getByText("Message received. We will be in touch soon.")).toBeInTheDocument(),
+    );
   });
 
   it("renders editable hero content copy when passed into the page sections", async () => {

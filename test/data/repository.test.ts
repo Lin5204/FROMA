@@ -11,23 +11,23 @@ import {
 } from "@/lib/data/repository";
 
 describe("local data repository", () => {
-  it("filters products by gender and category", () => {
-    const products = getProducts({ gender: "Women", category: "Training" });
+  it("filters products by gender and category", async () => {
+    const products = await getProducts({ gender: "Women", category: "Training" });
 
     expect(products.length).toBeGreaterThan(0);
     expect(products.every((product) => product.gender === "Women")).toBe(true);
     expect(products.every((product) => product.category === "Training")).toBe(true);
   });
 
-  it("returns product details by slug", () => {
-    const product = getProductBySlug("aero-sculpt-legging");
+  it("returns product details by slug", async () => {
+    const product = await getProductBySlug("aero-sculpt-legging");
 
     expect(product?.title).toBe("Aero Sculpt Legging");
     expect(product?.images.length).toBeGreaterThanOrEqual(2);
   });
 
-  it("creates, updates, and deletes a product", () => {
-    const created = saveProduct({
+  it("creates, updates, and deletes a product", async () => {
+    const created = await saveProduct({
       slug: "tempo-shell-test",
       title: "Tempo Shell Test",
       description: "A test shell for cool morning miles.",
@@ -40,21 +40,21 @@ describe("local data repository", () => {
       featured: false,
     });
 
-    expect(getProductBySlug(created.slug)?.title).toBe("Tempo Shell Test");
+    expect((await getProductBySlug(created.slug))?.title).toBe("Tempo Shell Test");
 
-    const updated = saveProduct({ ...created, price: 138, featured: true });
+    const updated = await saveProduct({ ...created, price: 138, featured: true });
 
     expect(updated.id).toBe(created.id);
-    expect(getProductBySlug(created.slug)?.price).toBe(138);
+    expect((await getProductBySlug(created.slug))?.price).toBe(138);
 
-    deleteProduct(created.id);
+    await deleteProduct(created.id);
 
-    expect(getProductBySlug(created.slug)).toBeUndefined();
+    expect(await getProductBySlug(created.slug)).toBeUndefined();
   });
 
-  it("stores newsletter signups and contact messages", () => {
-    const newsletter = saveNewsletter("athlete@example.com");
-    const contact = saveContactMessage({
+  it("stores newsletter signups and contact messages", async () => {
+    const newsletter = await saveNewsletter("athlete@example.com");
+    const contact = await saveContactMessage({
       name: "Avery",
       email: "avery@example.com",
       message: "Tell me when the line launches.",
@@ -64,9 +64,9 @@ describe("local data repository", () => {
     expect(contact.message).toContain("launches");
   });
 
-  it("updates editable site content", () => {
-    const original = getSiteContent();
-    const updated = updateSiteContent({
+  it("updates editable site content", async () => {
+    const original = await getSiteContent();
+    const updated = await updateSiteContent({
       hero: {
         ...original.hero,
         title: "Move With Intent",
@@ -75,6 +75,6 @@ describe("local data repository", () => {
 
     expect(updated.hero.title).toBe("Move With Intent");
 
-    updateSiteContent({ hero: original.hero });
+    await updateSiteContent({ hero: original.hero });
   });
 });
