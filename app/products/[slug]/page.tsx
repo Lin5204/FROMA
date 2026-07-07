@@ -6,6 +6,8 @@ import { Navigation } from "@/components/navigation";
 import { ProductCard } from "@/components/product-card";
 import { getProductBySlug, getProducts } from "@/lib/data/repository";
 
+export const dynamic = "force-dynamic";
+
 export default async function ProductDetailPage({
   params,
 }: {

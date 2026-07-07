@@ -3,6 +3,8 @@ import { Footer } from "@/components/footer";
 import { Navigation } from "@/components/navigation";
 import { getSiteContent } from "@/lib/data/repository";
 
+export const dynamic = "force-dynamic";
+
 export default async function AboutPage() {
   const siteContent = await getSiteContent();
 

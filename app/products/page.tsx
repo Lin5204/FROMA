@@ -4,6 +4,8 @@ import { Navigation } from "@/components/navigation";
 import { ProductsView } from "@/components/products-view";
 import { getProducts } from "@/lib/data/repository";
 
+export const dynamic = "force-dynamic";
+
 export default async function ProductsPage() {
   const products = await getProducts();
 
